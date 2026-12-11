@@ -2,10 +2,13 @@ import asyncio
 import json
 from collections.abc import AsyncIterator
 
-from fastapi import FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 
+import uuid
+
+import live
 from store import RUNS_DIR, SAMPLE_ID, find_recording, list_recordings, read_events, replay_delays
 
 CONTENT_TYPES = {
@@ -27,6 +30,18 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.post("/api/runs")
+async def start_run(background: BackgroundTasks) -> dict[str, str]:
+    problem = live.check_ready()
+    if problem:
+        raise HTTPException(409, problem)
+    run_id = uuid.uuid4().hex[:8]
+    run = live.Run(run_id, "Acme Corp Enterprise Data Platform")
+    live.RUNS[run_id] = run
+    background.add_task(live.run_live, run, live.DEFAULT_RFP.read_text())
+    return {"run_id": run_id}
+
+
 @app.get("/api/runs")
 def runs() -> list[dict]:
     return list_recordings()
@@ -45,6 +60,18 @@ async def replay_stream(events: list[dict], speed: float) -> AsyncIterator[str]:
 
 @app.get("/api/runs/{run_id}/events")
 async def run_events(run_id: str, replay: int = 0, speed: float = 1.0) -> StreamingResponse:
+    run = live.RUNS.get(run_id)
+    if run is not None and not replay:
+        q = run.subscribe()
+
+        async def live_stream() -> AsyncIterator[str]:
+            while True:
+                event = await q.get()
+                if event is None:
+                    return
+                yield sse(event)
+
+        return StreamingResponse(live_stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
     path = find_recording(run_id)
     if path is None:
         raise HTTPException(404, f"Unknown run {run_id}")
