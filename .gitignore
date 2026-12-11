@@ -1,0 +1,28 @@
+# secrets
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# node / web
+node_modules/
+web/.output/
+web/.vinxi/
+web/dist/
+web/test-results/
+web/playwright-report/
+
+# Managed Agents IDs written by the swarm scripts (per developer / per workspace)
+.specialist_ids.json
+.coordinator_id
+.environment_id
+.last_session_id
+.skill_ids.json
+
+# run outputs
+outputs/
+api/runs/*
+!api/runs/golden/
+api/uploads/
