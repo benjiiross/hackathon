@@ -33,7 +33,7 @@ After #1 and #2 (commands owned by those issues):
 ```bash
 cd api && ../.venv/bin/uvicorn main:app --reload --port 8000   # lane B, #1
 cd web && npm install && npm run dev                    # lane C, #2, http://localhost:3000
-cd web && npm run test:e2e                              # Playwright, mock mode
+cd web && npm run test:e2e                              # Playwright, mock mode (WEB_PORT=3917 to dodge a busy :3000)
 ```
 
 Agent IDs are saved in `swarm/` (`.environment_id`, `.specialist_ids.json`, `.skill_ids.json`, `.coordinator_id`, all git-ignored). Delete one to force a fresh resource.
