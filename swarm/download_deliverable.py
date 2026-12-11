@@ -11,12 +11,7 @@ Usage:
 """
 
 import sys
-from pathlib import Path
-
-from anthropic import Anthropic
-
-
-OUTPUT_DIR = Path("outputs")
+from client import BETA, LAST_SESSION_FILE, OUTPUT_DIR, get_client
 
 
 def main() -> None:
@@ -24,7 +19,7 @@ def main() -> None:
     if len(sys.argv) > 1:
         session_id = sys.argv[1].strip()
     else:
-        last = Path(".last_session_id")
+        last = LAST_SESSION_FILE
         if not last.exists():
             raise SystemExit(
                 "No session ID provided and `.last_session_id` not found.\n"
@@ -32,13 +27,13 @@ def main() -> None:
             )
         session_id = last.read_text().strip()
 
-    client = Anthropic()
+    client = get_client()
 
     print(f"Listing files for session {session_id}...")
     # `scope_id` filters to files associated with that session
     files = client.beta.files.list(
         scope_id=session_id,
-        betas=["managed-agents-2026-04-01"],
+        betas=[BETA],
     )
 
     OUTPUT_DIR.mkdir(exist_ok=True)

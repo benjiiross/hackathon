@@ -11,18 +11,21 @@ Usage:
     python run_deal_desk.py
 """
 
-import os
-from pathlib import Path
+from client import (
+    BETA,
+    COORDINATOR_ID_FILE,
+    ENVIRONMENT_ID_FILE,
+    LAST_SESSION_FILE,
+    OUTPUT_DIR,
+    SWARM_DIR,
+    get_client,
+)
 
-from anthropic import Anthropic
-
-
-RFP_PATH = Path("synthetic-data/rfp-acme-corp.md")
+RFP_PATH = SWARM_DIR / "synthetic-data" / "rfp-acme-corp.md"
 SUPPORTING_FILES = [
-    Path("synthetic-data/past-wins.json"),
-    Path("synthetic-data/product-overview.md"),
+    SWARM_DIR / "synthetic-data" / "past-wins.json",
+    SWARM_DIR / "synthetic-data" / "product-overview.md",
 ]
-OUTPUT_DIR = Path("outputs")
 
 
 def load_inputs_as_context() -> str:
@@ -32,24 +35,18 @@ def load_inputs_as_context() -> str:
             print(f"  WARNING: {path} missing — skipping")
             continue
         print(f"  including {path.name}")
-        blocks.append(f"=====  DOCUMENT: {path.name}  =====\n{path.read_text()}")
+        blocks.append(f"=====  DOCUMENT: {path.name}  =====\n{path.read_text(encoding='utf-8')}")
     return "\n\n".join(blocks)
 
 
 def main() -> None:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise SystemExit("Set ANTHROPIC_API_KEY before running.")
+    client = get_client()
 
-    if not Path(".coordinator_id").exists() or not Path(".environment_id").exists():
-        raise SystemExit(
-            "Missing .coordinator_id or .environment_id. Run "
-            "create_specialists.py, upload_skills.py, then create_coordinator.py first."
-        )
+    if not COORDINATOR_ID_FILE.exists() or not ENVIRONMENT_ID_FILE.exists():
+        raise SystemExit("Missing coordinator or environment. Run: python bootstrap.py")
 
-    coordinator_id = Path(".coordinator_id").read_text().strip()
-    environment_id = Path(".environment_id").read_text().strip()
-
-    client = Anthropic()
+    coordinator_id = COORDINATOR_ID_FILE.read_text().strip()
+    environment_id = ENVIRONMENT_ID_FILE.read_text().strip()
 
     print("Loading RFP + supporting docs...")
     context = load_inputs_as_context()
@@ -58,26 +55,26 @@ def main() -> None:
     session = client.beta.sessions.create(
         agent=coordinator_id,
         environment_id=environment_id,
-        title="Deal Desk — Acme Corp RFP",
+        title="Houss Deal Desk: Acme Corp RFP",
     )
-    Path(".last_session_id").write_text(session.id)
+    LAST_SESSION_FILE.write_text(session.id)
 
     user_message = (
-        "An RFP has just landed. Please run the standard Deal Desk process:\n"
+        "An RFP has just landed. Run the standard Houss Deal Desk process:\n"
         "1. Read the RFP yourself.\n"
-        "2. Delegate to all four specialists in parallel.\n"
-        "3. Synthesise their replies.\n"
-        "4. Produce the final proposal response as a branded Word document "
-        "if you have access to a docx skill; otherwise output the response "
-        "as a structured markdown document.\n\n"
-        "Specialists have their own skills attached for their respective "
-        "domains. Move fast — the RFP deadline is real.\n\n"
+        "2. Delegate to all four specialists in one turn, in parallel.\n"
+        "3. Draft the proposal in markdown, then submit it to The Enforcer and follow its verdict.\n"
+        "4. Render proposal-response.docx (6 sections) and proposal-deck.pptx "
+        "(5 slides), both with the Houss brand, and save them in the outputs directory.\n\n"
+        "Specialists have their own skills attached for their domains. "
+        "Move fast, the RFP deadline is real.\n\n"
         f"{context}"
     )
 
     # Stream the events — this is the demo. Watch for parallel thread spawns.
     print("\n=== EVENT STREAM (this is the demo) ===\n")
     final_text_parts: list[str] = []
+    threads_created = 0
 
     with client.beta.sessions.events.stream(session.id) as stream:
         client.beta.sessions.events.send(
@@ -92,6 +89,7 @@ def main() -> None:
         for event in stream:
             t = event.type
             if t == "session.thread_created":
+                threads_created += 1
                 print(f"  [thread spawned]   {event.agent_name}", flush=True)
             elif t == "session.thread_status_running":
                 name = getattr(event, "agent_name", "?")
@@ -111,16 +109,18 @@ def main() -> None:
                 print("\n\n[swarm finished]")
                 break
 
+    print(f"session.thread_created events: {threads_created}")
+
     OUTPUT_DIR.mkdir(exist_ok=True)
     transcript_path = OUTPUT_DIR / "coordinator-transcript.txt"
-    transcript_path.write_text("".join(final_text_parts))
+    transcript_path.write_text("".join(final_text_parts), encoding="utf-8")
     print(f"\nCoordinator transcript saved to {transcript_path}")
 
     # Pull every file the agents produced in the container
     print("\nDownloading deliverables from the session container...")
     files = client.beta.files.list(
         scope_id=session.id,
-        betas=["managed-agents-2026-04-01"],
+        betas=[BETA],
     )
     file_count = 0
     for f in files.data:

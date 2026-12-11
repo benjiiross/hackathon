@@ -20,28 +20,23 @@ Rules: the only shared interface is `contract/`; announce changes to it. No edit
 
 ## Launch
 
-Today (starter, before #3 lands):
-
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r swarm/requirements.txt
-export ANTHROPIC_API_KEY=...   # the starter scripts read the shell env, not .env
-cd swarm
-python setup_environment.py
-python create_specialists.py
-python upload_skills.py
-python create_coordinator.py
-python run_deal_desk.py
+cp .env.example .env                                     # then set ANTHROPIC_API_KEY (or export it)
+python swarm/bootstrap.py                                # lane A: environment, specialists, skills, coordinator. Safe to re-run
+python swarm/run_deal_desk.py                            # run the Acme RFP live; transcript and files land in swarm/outputs/
 ```
 
-After #1, #2 and #3 (commands owned by those issues):
+After #1 and #2 (commands owned by those issues):
 
 ```bash
-python swarm/bootstrap.py                               # lane A, #3
 cd api && ../.venv/bin/uvicorn main:app --reload --port 8000   # lane B, #1
 cd web && npm install && npm run dev                    # lane C, #2, http://localhost:3000
 cd web && npm run test:e2e                              # Playwright, mock mode
 ```
+
+Agent IDs are saved in `swarm/` (`.environment_id`, `.specialist_ids.json`, `.skill_ids.json`, `.coordinator_id`, all git-ignored). Delete one to force a fresh resource.
 
 ## Updating the starter
 

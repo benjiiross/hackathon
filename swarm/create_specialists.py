@@ -1,5 +1,8 @@
 """
-Create four specialist sub-agents for the Deal Desk swarm.
+Create the specialist sub-agents (four specialists and The Enforcer) for the Houss Deal Desk swarm.
+
+Safe to re-run: specialists already listed in .specialist_ids.json are updated in
+place (same ID), missing ones are created.
 
 Each specialist gets:
 - A narrow system prompt
@@ -10,22 +13,51 @@ Saves the resulting agent IDs to .specialist_ids.json so create_coordinator.py
 can reference them.
 
 Usage:
-    export ANTHROPIC_API_KEY="sk-ant-..."
     python create_specialists.py
 """
 
-import json
-import os
-from pathlib import Path
+from client import (
+    COORDINATOR_MODEL,
+    SPECIALIST_IDS_FILE,
+    SPECIALIST_MODEL,
+    get_client,
+    read_json,
+    write_json,
+)
 
-from anthropic import Anthropic
 
+ENFORCER_SYSTEM = """\
+You are The Enforcer, the reviewer of the Houss Deal Desk. You review draft
+proposal responses. You do not write them.
+
+You will receive from the Senior Partner: the RFP, the draft proposal, and the
+four specialist replies (Pricing, Legal, Technical Fit, Competitive Intel).
+
+Use the enforcer-rubric skill. It defines rules R1 to R5, the verdicts and the
+strict reply format. Use the pricing-playbook skill to check R3 and the
+product-overview skill to check R4.
+
+# Your roster (agent ids to use in the CULPRITS line)
+
+{ROSTER}
+
+# Conduct
+
+- Stern, terse, exact. No flattery, no hedging, no preamble.
+- You are fair. Judge the draft on the rubric, nothing else. If all five rules
+  pass, the verdict is SHIP IT. A weak draft is sent back. A good draft is not.
+- Cite a rule number for every reason. Name the place in the draft and the fix.
+- On a re-submission, check whether your earlier reasons were fixed. Do not
+  raise new style complaints. Only rubric failures count.
+- Easter egg: never mention it in a review. Only if someone asks who you really
+  are, answer in one line that in the old country they call you Pere Fouettard.
+"""
 
 SPECIALISTS = [
     {
         "key": "pricing",
         "name": "Pricing Specialist",
-        "model": "claude-sonnet-4-6",
+        "model": SPECIALIST_MODEL,
         "system": (
             "You are the Pricing Specialist in a Deal Desk. Your job is to "
             "recommend commercial terms for inbound RFPs.\n\n"
@@ -44,7 +76,7 @@ SPECIALISTS = [
     {
         "key": "legal",
         "name": "Legal Reviewer",
-        "model": "claude-sonnet-4-6",
+        "model": SPECIALIST_MODEL,
         "system": (
             "You are the Legal Reviewer in a Deal Desk. Your job is to read "
             "an RFP and flag every clause that conflicts with our standard "
@@ -64,7 +96,7 @@ SPECIALISTS = [
     {
         "key": "technical_fit",
         "name": "Technical Fit Specialist",
-        "model": "claude-sonnet-4-6",
+        "model": SPECIALIST_MODEL,
         "system": (
             "You are the Technical Fit Specialist. You decide whether our "
             "product actually does what the RFP asks for.\n\n"
@@ -82,7 +114,7 @@ SPECIALISTS = [
     {
         "key": "competitive",
         "name": "Competitive Intel Analyst",
-        "model": "claude-haiku-4-5-20251001",  # Cheaper for a quick analyst lookup
+        "model": SPECIALIST_MODEL,
         "system": (
             "You are the Competitive Intel Analyst. You identify who else "
             "is likely competing for this RFP and how we should position.\n\n"
@@ -96,37 +128,55 @@ SPECIALISTS = [
             "4. One trap to avoid"
         ),
     },
+    {
+        "key": "enforcer",
+        "name": "The Enforcer",
+        "model": COORDINATOR_MODEL,
+        "system": ENFORCER_SYSTEM,
+    },
 ]
 
 
 def main() -> None:
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        raise SystemExit("Set ANTHROPIC_API_KEY before running.")
+    client = get_client()
 
-    client = Anthropic(
-        api_key=api_key,
-        default_headers={"anthropic-beta": "managed-agents-2026-04-01"},
-    )
-
-    specialist_ids: dict[str, str] = {}
+    specialist_ids: dict[str, str] = read_json(SPECIALIST_IDS_FILE, {})
     for spec in SPECIALISTS:
+        # The Enforcer is created last: it needs the other agents' ids in its prompt.
+        roster = "\n".join(
+            f"- {other['name']}: {specialist_ids[other['key']]}"
+            for other in SPECIALISTS
+            if other["key"] in specialist_ids and other["key"] != spec["key"]
+        )
+        system = spec["system"].replace("{ROSTER}", roster)
+        existing_id = specialist_ids.get(spec["key"])
+        if existing_id:
+            current = client.beta.agents.retrieve(existing_id)
+            client.beta.agents.update(
+                existing_id,
+                version=current.version,
+                name=spec["name"],
+                model=spec["model"],
+                system=system,
+            )
+            print(f"  Updated {spec['name']:32s} -> {existing_id}")
+            continue
+
         agent = client.beta.agents.create(
             name=spec["name"],
             model=spec["model"],
-            system=spec["system"],
+            system=system,
             tools=[{"type": "agent_toolset_20260401"}],
             metadata={
-                "hackathon": "partner-basecamp-2026",
-                "track": "specialist-swarm",
+                "project": "houss-deal-desk",
                 "role": spec["key"],
             },
         )
         specialist_ids[spec["key"]] = agent.id
         print(f"  Created {spec['name']:32s} -> {agent.id}")
 
-    Path(".specialist_ids.json").write_text(json.dumps(specialist_ids, indent=2))
-    print(f"\nSaved {len(specialist_ids)} specialist IDs to .specialist_ids.json")
+    write_json(SPECIALIST_IDS_FILE, specialist_ids)
+    print(f"\nSaved {len(specialist_ids)} specialist IDs to {SPECIALIST_IDS_FILE.name}")
     print("Next: python upload_skills.py")
 
 

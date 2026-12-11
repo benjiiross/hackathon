@@ -16,10 +16,8 @@ Usage:
 """
 
 import json
-import os
-from pathlib import Path
 
-from anthropic import Anthropic
+from client import COORDINATOR_ID_FILE, COORDINATOR_MODEL, SPECIALIST_IDS_FILE, get_client
 
 
 CRITIC_SYSTEM = """\
@@ -45,35 +43,24 @@ Lead your reply with: VERDICT: SHIP IT / REVISE / STOP.
 
 
 def main() -> None:
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        raise SystemExit("Set ANTHROPIC_API_KEY before running.")
+    client = get_client()
 
-    coordinator_id = Path(".coordinator_id").read_text().strip()
-    specialist_ids = json.loads(Path(".specialist_ids.json").read_text())
-
-    client = Anthropic(
-        api_key=api_key,
-        default_headers={"anthropic-beta": "managed-agents-2026-04-01"},
-    )
+    coordinator_id = COORDINATOR_ID_FILE.read_text().strip()
+    specialist_ids = json.loads(SPECIALIST_IDS_FILE.read_text())
 
     # Create the critic
     critic = client.beta.agents.create(
         name="Deal Desk Critic",
-        model="claude-opus-4-7",  # The critic needs to be sharp
+        model=COORDINATOR_MODEL,  # The critic needs to be sharp
         system=CRITIC_SYSTEM,
         tools=[{"type": "agent_toolset_20260401"}],
-        metadata={
-            "hackathon": "partner-basecamp-2026",
-            "track": "specialist-swarm",
-            "role": "critic",
-        },
+        metadata={"project": "houss-deal-desk", "role": "critic"},
     )
     print(f"Critic created: {critic.id}")
 
     # Add critic to specialist IDs and persist
     specialist_ids["critic"] = critic.id
-    Path(".specialist_ids.json").write_text(json.dumps(specialist_ids, indent=2))
+    SPECIALIST_IDS_FILE.write_text(json.dumps(specialist_ids, indent=2))
 
     # Update coordinator's roster to include the critic
     coordinator = client.beta.agents.retrieve(coordinator_id)

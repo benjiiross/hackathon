@@ -1,38 +1,31 @@
 """
 Create the cloud Environment that the Deal Desk session runs in.
 
-Safe to run multiple times — if `.environment_id` already exists, it's reused.
+Safe to run multiple times: if `.environment_id` already exists, it is reused.
 
 Usage:
     python setup_environment.py
 """
 
-import os
-from pathlib import Path
-
-from anthropic import Anthropic
+from client import ENVIRONMENT_ID_FILE, get_client
 
 
 def main() -> None:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise SystemExit("Set ANTHROPIC_API_KEY before running.")
-
-    env_path = Path(".environment_id")
-    if env_path.exists():
-        existing = env_path.read_text().strip()
+    if ENVIRONMENT_ID_FILE.exists():
+        existing = ENVIRONMENT_ID_FILE.read_text().strip()
         print(f"Environment already exists: {existing}")
-        print("(remove .environment_id if you want to provision a new one)")
+        print("(remove swarm/.environment_id if you want to provision a new one)")
         return
 
-    client = Anthropic()
+    client = get_client()
     environment = client.beta.environments.create(
-        name="specialist-swarm-env",
+        name="houss-deal-desk-env",
         config={
             "type": "cloud",
             "networking": {"type": "unrestricted"},
         },
     )
-    env_path.write_text(environment.id)
+    ENVIRONMENT_ID_FILE.write_text(environment.id)
     print(f"Environment created: {environment.id}")
 
 
