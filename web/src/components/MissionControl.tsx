@@ -8,15 +8,15 @@ const POS: Record<AgentId, [number, number]> = {
   legal: [83, 17],
   technical_fit: [17, 63],
   competitive: [83, 63],
-  enforcer: [50, 88],
+  enforcer: [50, 83],
 };
 const LABEL: Record<AgentId, string> = {
   coordinator: "Coordinator",
-  pricing: "Pricing",
-  legal: "Legal",
-  technical_fit: "Technical fit",
-  competitive: "Competitive",
-  enforcer: "Enforcer",
+  pricing: "Elena · Pricing",
+  legal: "Mathieu · Legal",
+  technical_fit: "Eden · Technical fit",
+  competitive: "Pierre · Competitive",
+  enforcer: "Romain · Père Fouettard",
 };
 const FAKE_NOTE = "Houss is a fictional vendor. Don't drop confidential documents.";
 
@@ -337,7 +337,7 @@ export function MissionControl({ initialRun, initialSpeed }: { initialRun: strin
                 <div className="name">{LABEL[id]}</div>
                 {id === "enforcer" && egg && (
                   <div className="egg" data-testid="easter-egg">
-                    a.k.a. Père Fouettard. He always knows who was naughty.
+                    Romain, a.k.a. Père Fouettard. He always knows who was naughty.
                   </div>
                 )}
               </div>

@@ -26,7 +26,7 @@ button, select { font: inherit; background: #1c2133; color: #e8ecf8; border: 1px
 .agent { position: absolute; width: 230px; transform: translate(-50%, -50%); text-align: center; cursor: default; transition: left 0.8s cubic-bezier(.3,1.4,.5,1), top 0.8s cubic-bezier(.3,1.4,.5,1); }
 .agent[data-testid="agent-enforcer"] { cursor: pointer; }
 .blob { width: 230px; height: 230px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
-.name { font-size: 26px; font-weight: 800; margin-top: -14px; }
+.name { font-size: 22px; font-weight: 800; margin-top: -14px; white-space: nowrap; }
 .agent.s-idle .blob { opacity: 0.55; filter: saturate(0.5); }
 .agent.s-thinking .body, .agent.s-waiting .body { animation: breathe 1.6s ease-in-out infinite; transform-origin: 100px 180px; }
 .agent.s-working .body { animation: work 0.5s ease-in-out infinite alternate; transform-origin: 100px 180px; }
