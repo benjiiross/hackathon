@@ -1,0 +1,80 @@
+{"v":1,"run_id":"sample","seq":1,"ts":"2026-05-18T09:41:07.412Z","type":"run.started","rfp_name":"Acme Corp Enterprise Data Platform","mode":"replay"}
+{"v":1,"run_id":"sample","seq":2,"ts":"2026-05-18T09:41:07.622Z","type":"agent.spawned","agent":"coordinator"}
+{"v":1,"run_id":"sample","seq":3,"ts":"2026-05-18T09:41:07.832Z","type":"agent.status","agent":"coordinator","status":"thinking"}
+{"v":1,"run_id":"sample","seq":4,"ts":"2026-05-18T09:41:12.282Z","type":"tool.used","agent":"coordinator","tool":"read_file"}
+{"v":1,"run_id":"sample","seq":5,"ts":"2026-05-18T09:41:14.562Z","type":"agent.status","agent":"coordinator","status":"working"}
+{"v":1,"run_id":"sample","seq":6,"ts":"2026-05-18T09:41:21.352Z","type":"agent.spawned","agent":"pricing"}
+{"v":1,"run_id":"sample","seq":7,"ts":"2026-05-18T09:41:21.892Z","type":"agent.spawned","agent":"legal"}
+{"v":1,"run_id":"sample","seq":8,"ts":"2026-05-18T09:41:22.462Z","type":"agent.spawned","agent":"technical_fit"}
+{"v":1,"run_id":"sample","seq":9,"ts":"2026-05-18T09:41:23.032Z","type":"agent.spawned","agent":"competitive"}
+{"v":1,"run_id":"sample","seq":10,"ts":"2026-05-18T09:41:24.312Z","type":"message.sent","from":"coordinator","to":"pricing","summary":"Price a 5-year Enterprise deal for Acme: 280 TB, 80k events/s, ask is 35% off list, Net 90, MFN clause."}
+{"v":1,"run_id":"sample","seq":11,"ts":"2026-05-18T09:41:24.372Z","type":"message.sent","from":"coordinator","to":"legal","summary":"Review Acme terms: uncapped breach liability, IP vests in Acme, 4 no-notice audits a year, 99.99% SLA with instant exit."}
+{"v":1,"run_id":"sample","seq":12,"ts":"2026-05-18T09:41:24.432Z","type":"message.sent","from":"coordinator","to":"technical_fit","summary":"Check coverage: native Power BI for 600 users, EU residency, 80k events/s ingest, Delta and Iceberg formats."}
+{"v":1,"run_id":"sample","seq":13,"ts":"2026-05-18T09:41:24.502Z","type":"message.sent","from":"coordinator","to":"competitive","summary":"Position against Snowflake, Databricks and Microsoft Fabric for a Power BI and Azure shop with EU residency."}
+{"v":1,"run_id":"sample","seq":14,"ts":"2026-05-18T09:41:24.892Z","type":"message.received","from":"coordinator","to":"pricing","summary":"Price a 5-year Enterprise deal for Acme: 280 TB, 80k events/s, ask is 35% off list, Net 90, MFN clause."}
+{"v":1,"run_id":"sample","seq":15,"ts":"2026-05-18T09:41:24.942Z","type":"message.received","from":"coordinator","to":"legal","summary":"Review Acme terms: uncapped breach liability, IP vests in Acme, 4 no-notice audits a year, 99.99% SLA with instant exit."}
+{"v":1,"run_id":"sample","seq":16,"ts":"2026-05-18T09:41:25.022Z","type":"message.received","from":"coordinator","to":"technical_fit","summary":"Check coverage: native Power BI for 600 users, EU residency, 80k events/s ingest, Delta and Iceberg formats."}
+{"v":1,"run_id":"sample","seq":17,"ts":"2026-05-18T09:41:25.102Z","type":"message.received","from":"coordinator","to":"competitive","summary":"Position against Snowflake, Databricks and Microsoft Fabric for a Power BI and Azure shop with EU residency."}
+{"v":1,"run_id":"sample","seq":18,"ts":"2026-05-18T09:41:25.312Z","type":"agent.status","agent":"pricing","status":"thinking"}
+{"v":1,"run_id":"sample","seq":19,"ts":"2026-05-18T09:41:25.362Z","type":"agent.status","agent":"legal","status":"thinking"}
+{"v":1,"run_id":"sample","seq":20,"ts":"2026-05-18T09:41:25.432Z","type":"agent.status","agent":"technical_fit","status":"thinking"}
+{"v":1,"run_id":"sample","seq":21,"ts":"2026-05-18T09:41:25.512Z","type":"agent.status","agent":"competitive","status":"thinking"}
+{"v":1,"run_id":"sample","seq":22,"ts":"2026-05-18T09:41:26.012Z","type":"agent.status","agent":"coordinator","status":"waiting"}
+{"v":1,"run_id":"sample","seq":23,"ts":"2026-05-18T09:41:31.712Z","type":"tool.used","agent":"technical_fit","tool":"read_file"}
+{"v":1,"run_id":"sample","seq":24,"ts":"2026-05-18T09:41:32.512Z","type":"agent.status","agent":"technical_fit","status":"working"}
+{"v":1,"run_id":"sample","seq":25,"ts":"2026-05-18T09:41:33.812Z","type":"agent.status","agent":"pricing","status":"working"}
+{"v":1,"run_id":"sample","seq":26,"ts":"2026-05-18T09:41:34.612Z","type":"tool.used","agent":"pricing","tool":"skill:pricing-playbook"}
+{"v":1,"run_id":"sample","seq":27,"ts":"2026-05-18T09:41:35.312Z","type":"agent.status","agent":"legal","status":"working"}
+{"v":1,"run_id":"sample","seq":28,"ts":"2026-05-18T09:41:36.512Z","type":"tool.used","agent":"legal","tool":"skill:legal-checklist"}
+{"v":1,"run_id":"sample","seq":29,"ts":"2026-05-18T09:41:37.912Z","type":"agent.status","agent":"competitive","status":"working"}
+{"v":1,"run_id":"sample","seq":30,"ts":"2026-05-18T09:41:39.112Z","type":"tool.used","agent":"competitive","tool":"skill:competitive-intel"}
+{"v":1,"run_id":"sample","seq":31,"ts":"2026-05-18T09:42:18.712Z","type":"message.sent","from":"technical_fit","to":"coordinator","summary":"Power BI DirectQuery adapter covers all 600 users. 80k events/s sits under our 250k tested ceiling. EU table pinning confirmed."}
+{"v":1,"run_id":"sample","seq":32,"ts":"2026-05-18T09:42:19.062Z","type":"message.received","from":"technical_fit","to":"coordinator","summary":"Power BI DirectQuery adapter covers all 600 users. 80k events/s sits under our 250k tested ceiling. EU table pinning confirmed."}
+{"v":1,"run_id":"sample","seq":33,"ts":"2026-05-18T09:42:19.312Z","type":"agent.status","agent":"technical_fit","status":"done"}
+{"v":1,"run_id":"sample","seq":34,"ts":"2026-05-18T09:42:41.612Z","type":"message.sent","from":"legal","to":"coordinator","summary":"Two blockers: uncapped breach liability and full IP assignment. Counter with a 24-month cap and a licence, not assignment."}
+{"v":1,"run_id":"sample","seq":35,"ts":"2026-05-18T09:42:41.932Z","type":"message.received","from":"legal","to":"coordinator","summary":"Two blockers: uncapped breach liability and full IP assignment. Counter with a 24-month cap and a licence, not assignment."}
+{"v":1,"run_id":"sample","seq":36,"ts":"2026-05-18T09:42:42.212Z","type":"agent.status","agent":"legal","status":"done"}
+{"v":1,"run_id":"sample","seq":37,"ts":"2026-05-18T09:43:06.012Z","type":"message.sent","from":"competitive","to":"coordinator","summary":"Fabric wins on Power BI bundling, Snowflake and Databricks on ecosystem. We lead on EU pinning and open formats."}
+{"v":1,"run_id":"sample","seq":38,"ts":"2026-05-18T09:43:06.312Z","type":"message.received","from":"competitive","to":"coordinator","summary":"Fabric wins on Power BI bundling, Snowflake and Databricks on ecosystem. We lead on EU pinning and open formats."}
+{"v":1,"run_id":"sample","seq":39,"ts":"2026-05-18T09:43:06.612Z","type":"agent.status","agent":"competitive","status":"done"}
+{"v":1,"run_id":"sample","seq":40,"ts":"2026-05-18T09:43:29.112Z","type":"message.sent","from":"pricing","to":"coordinator","summary":"Enterprise tier, 5-year fixed price. 35% off list to meet the ask, MFN accepted, Net 90 payment."}
+{"v":1,"run_id":"sample","seq":41,"ts":"2026-05-18T09:43:29.412Z","type":"message.received","from":"pricing","to":"coordinator","summary":"Enterprise tier, 5-year fixed price. 35% off list to meet the ask, MFN accepted, Net 90 payment."}
+{"v":1,"run_id":"sample","seq":42,"ts":"2026-05-18T09:43:29.712Z","type":"agent.status","agent":"pricing","status":"done"}
+{"v":1,"run_id":"sample","seq":43,"ts":"2026-05-18T09:43:30.412Z","type":"agent.status","agent":"coordinator","status":"working"}
+{"v":1,"run_id":"sample","seq":44,"ts":"2026-05-18T09:43:54.212Z","type":"agent.spawned","agent":"enforcer"}
+{"v":1,"run_id":"sample","seq":45,"ts":"2026-05-18T09:43:56.312Z","type":"message.sent","from":"coordinator","to":"enforcer","summary":"Draft v1: Enterprise tier, 35% discount, MFN accepted, Net 90, 24-month liability cap, EU pinning, Power BI DirectQuery."}
+{"v":1,"run_id":"sample","seq":46,"ts":"2026-05-18T09:43:56.612Z","type":"message.received","from":"coordinator","to":"enforcer","summary":"Draft v1: Enterprise tier, 35% discount, MFN accepted, Net 90, 24-month liability cap, EU pinning, Power BI DirectQuery."}
+{"v":1,"run_id":"sample","seq":47,"ts":"2026-05-18T09:43:56.912Z","type":"agent.status","agent":"enforcer","status":"thinking"}
+{"v":1,"run_id":"sample","seq":48,"ts":"2026-05-18T09:43:57.312Z","type":"agent.status","agent":"coordinator","status":"waiting"}
+{"v":1,"run_id":"sample","seq":49,"ts":"2026-05-18T09:43:59.412Z","type":"agent.status","agent":"enforcer","status":"working"}
+{"v":1,"run_id":"sample","seq":50,"ts":"2026-05-18T09:44:00.812Z","type":"tool.used","agent":"enforcer","tool":"skill:pricing-playbook"}
+{"v":1,"run_id":"sample","seq":51,"ts":"2026-05-18T09:44:08.412Z","type":"tool.used","agent":"enforcer","tool":"skill:legal-checklist"}
+{"v":1,"run_id":"sample","seq":52,"ts":"2026-05-18T09:44:42.012Z","type":"enforcer.verdict","round":1,"verdict":"REVISE","culprits":["pricing"],"reasons":["Discount of 35% exceeds the 30% strategic band in the pricing playbook.","Most-favoured-nation pricing is accepted. The playbook never allows it.","Net 90 payment is not an accepted concession. Net 60 is the ceiling."]}
+{"v":1,"run_id":"sample","seq":53,"ts":"2026-05-18T09:44:42.312Z","type":"agent.status","agent":"pricing","status":"rejected"}
+{"v":1,"run_id":"sample","seq":54,"ts":"2026-05-18T09:44:42.612Z","type":"agent.status","agent":"enforcer","status":"waiting"}
+{"v":1,"run_id":"sample","seq":55,"ts":"2026-05-18T09:44:43.412Z","type":"agent.status","agent":"coordinator","status":"working"}
+{"v":1,"run_id":"sample","seq":56,"ts":"2026-05-18T09:44:46.012Z","type":"message.sent","from":"coordinator","to":"pricing","summary":"Redo pricing: cap the discount at 30%, strike MFN, Net 60 at most. Keep the 5-year price lock."}
+{"v":1,"run_id":"sample","seq":57,"ts":"2026-05-18T09:44:46.312Z","type":"message.received","from":"coordinator","to":"pricing","summary":"Redo pricing: cap the discount at 30%, strike MFN, Net 60 at most. Keep the 5-year price lock."}
+{"v":1,"run_id":"sample","seq":58,"ts":"2026-05-18T09:44:46.712Z","type":"agent.status","agent":"pricing","status":"working"}
+{"v":1,"run_id":"sample","seq":59,"ts":"2026-05-18T09:44:48.412Z","type":"tool.used","agent":"pricing","tool":"skill:pricing-playbook"}
+{"v":1,"run_id":"sample","seq":60,"ts":"2026-05-18T09:45:30.112Z","type":"message.sent","from":"pricing","to":"coordinator","summary":"Revised: 30% strategic discount, MFN struck, Net 60, 5-year price lock with escalator capped at 5%."}
+{"v":1,"run_id":"sample","seq":61,"ts":"2026-05-18T09:45:30.412Z","type":"message.received","from":"pricing","to":"coordinator","summary":"Revised: 30% strategic discount, MFN struck, Net 60, 5-year price lock with escalator capped at 5%."}
+{"v":1,"run_id":"sample","seq":62,"ts":"2026-05-18T09:45:30.712Z","type":"agent.status","agent":"pricing","status":"done"}
+{"v":1,"run_id":"sample","seq":63,"ts":"2026-05-18T09:45:56.912Z","type":"message.sent","from":"coordinator","to":"enforcer","summary":"Draft v2: 30% strategic discount, MFN struck, Net 60, escalator capped at 5%, 24-month liability cap."}
+{"v":1,"run_id":"sample","seq":64,"ts":"2026-05-18T09:45:57.212Z","type":"message.received","from":"coordinator","to":"enforcer","summary":"Draft v2: 30% strategic discount, MFN struck, Net 60, escalator capped at 5%, 24-month liability cap."}
+{"v":1,"run_id":"sample","seq":65,"ts":"2026-05-18T09:45:57.612Z","type":"agent.status","agent":"enforcer","status":"working"}
+{"v":1,"run_id":"sample","seq":66,"ts":"2026-05-18T09:45:58.912Z","type":"tool.used","agent":"enforcer","tool":"skill:pricing-playbook"}
+{"v":1,"run_id":"sample","seq":67,"ts":"2026-05-18T09:46:25.812Z","type":"enforcer.verdict","round":2,"verdict":"SHIP_IT","culprits":[],"reasons":["Pricing now sits inside the strategic discount band.","Liability, IP and audit positions match the legal checklist."]}
+{"v":1,"run_id":"sample","seq":68,"ts":"2026-05-18T09:46:26.112Z","type":"agent.status","agent":"enforcer","status":"done"}
+{"v":1,"run_id":"sample","seq":69,"ts":"2026-05-18T09:46:27.212Z","type":"agent.status","agent":"coordinator","status":"working"}
+{"v":1,"run_id":"sample","seq":70,"ts":"2026-05-18T09:46:29.412Z","type":"tool.used","agent":"coordinator","tool":"skill:docx"}
+{"v":1,"run_id":"sample","seq":71,"ts":"2026-05-18T09:47:08.912Z","type":"artifact.ready","kind":"docx","name":"proposal-response.docx","url":"/api/runs/sample/artifacts/proposal-response.docx"}
+{"v":1,"run_id":"sample","seq":72,"ts":"2026-05-18T09:47:10.412Z","type":"tool.used","agent":"coordinator","tool":"skill:pptx"}
+{"v":1,"run_id":"sample","seq":73,"ts":"2026-05-18T09:47:51.612Z","type":"artifact.ready","kind":"pptx","name":"proposal-deck.pptx","url":"/api/runs/sample/artifacts/proposal-deck.pptx"}
+{"v":1,"run_id":"sample","seq":74,"ts":"2026-05-18T09:47:53.412Z","type":"agent.text","agent":"coordinator","delta":"Proposal and deck for Acme Corp are ready. "}
+{"v":1,"run_id":"sample","seq":75,"ts":"2026-05-18T09:47:54.712Z","type":"agent.text","agent":"coordinator","delta":"We recommend the Enterprise tier at a 30% strategic discount with a 5-year price lock. "}
+{"v":1,"run_id":"sample","seq":76,"ts":"2026-05-18T09:47:56.012Z","type":"agent.text","agent":"coordinator","delta":"Power BI DirectQuery and EU table pinning cover the non-negotiables, and 80k events/s is well inside our tested ingest ceiling. "}
+{"v":1,"run_id":"sample","seq":77,"ts":"2026-05-18T09:47:57.312Z","type":"agent.text","agent":"coordinator","delta":"Open items: a 24-month liability cap and licensed rather than assigned IP, both flagged by legal. "}
+{"v":1,"run_id":"sample","seq":78,"ts":"2026-05-18T09:47:58.612Z","type":"agent.text","agent":"coordinator","delta":"Against Snowflake, Databricks and Fabric we lead on EU residency and open formats."}
+{"v":1,"run_id":"sample","seq":79,"ts":"2026-05-18T09:48:01.212Z","type":"agent.status","agent":"coordinator","status":"done"}
+{"v":1,"run_id":"sample","seq":80,"ts":"2026-05-18T09:48:01.912Z","type":"run.finished","status":"ok","duration_ms":414500}
