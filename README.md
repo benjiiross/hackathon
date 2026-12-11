@@ -38,7 +38,7 @@ After #1, #2 and #3 (commands owned by those issues):
 
 ```bash
 python swarm/bootstrap.py                               # lane A, #3
-cd api && uvicorn main:app --reload --port 8000         # lane B, #1
+cd api && ../.venv/bin/uvicorn main:app --reload --port 8000   # lane B, #1
 cd web && npm install && npm run dev                    # lane C, #2, http://localhost:3000
 cd web && npm run test:e2e                              # Playwright, mock mode
 ```

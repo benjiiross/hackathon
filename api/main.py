@@ -2,14 +2,17 @@ import asyncio
 import json
 from collections.abc import AsyncIterator
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 
 import uuid
+from pathlib import Path
 
 import live
 from store import RUNS_DIR, SAMPLE_ID, find_recording, list_recordings, read_events, replay_delays
+
+UPLOADS_DIR = Path(__file__).resolve().parent / "uploads"
 
 CONTENT_TYPES = {
     ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -31,14 +34,32 @@ def health() -> dict[str, str]:
 
 
 @app.post("/api/runs")
-async def start_run(background: BackgroundTasks) -> dict[str, str]:
+async def start_run(request: Request, background: BackgroundTasks) -> dict[str, str]:
+    rfp_name, rfp_text = "Acme Corp Enterprise Data Platform", live.DEFAULT_RFP.read_text()
+    if request.headers.get("content-type", "").startswith("multipart/form-data"):
+        form = await request.form()
+        upload = form.get("rfp")
+        if upload is not None and hasattr(upload, "read"):
+            fname = Path(upload.filename or "").name
+            if Path(fname).suffix.lower() not in (".md", ".txt"):
+                raise HTTPException(400, "rfp must be a .md or .txt file")
+            data = await upload.read()
+            if len(data) > 200 * 1024:
+                raise HTTPException(400, "rfp must be at most 200 KB")
+            try:
+                rfp_text = data.decode("utf-8")
+            except UnicodeDecodeError:
+                raise HTTPException(400, "rfp must be UTF-8 text")
+            rfp_name = fname
+            UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+            (UPLOADS_DIR / f"{uuid.uuid4().hex[:8]}-{fname}").write_text(rfp_text)
     problem = live.check_ready()
     if problem:
         raise HTTPException(409, problem)
     run_id = uuid.uuid4().hex[:8]
-    run = live.Run(run_id, "Acme Corp Enterprise Data Platform")
+    run = live.Run(run_id, rfp_name)
     live.RUNS[run_id] = run
-    background.add_task(live.run_live, run, live.DEFAULT_RFP.read_text())
+    background.add_task(live.run_live, run, rfp_text)
     return {"run_id": run_id}
 
 
